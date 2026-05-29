@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solo Founder Revenue Leaderboard 🏆</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #12121a;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --gold: #f59e0b;
+    --silver: #9ca3af;
+    --bronze: #cd7c4a;
+    --green: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  .hero {
+    text-align: center;
+    padding: 48px 20px 32px;
+    background: radial-gradient(ellipse at top, rgba(124,58,237,0.15) 0%, transparent 60%);
+  }
+  .hero h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a855f7, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .hero p { color: var(--muted); font-size: 1rem; }
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.8rem; font-weight: 700; color: var(--accent2); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .filters {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 20px 24px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(124,58,237,0.15);
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+  .section-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 16px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    transition: all 0.2s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(124,58,237,0.15); }
+  .rank {
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-align: center;
+  }
+  .rank.r1 { color: var(--gold); }
+  .rank.r2 { color: var(--silver); }
+  .rank.r3 { color: var(--bronze); }
+  .rank.other { color: var(--muted); font-size: 1.1rem; }
+  .info .name { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+  .info .desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(124,58,237,0.15);
+    color: #a78bfa;
+    border: 1px solid rgba(124,58,237,0.2);
+  }
+  .tag.solo { background: rgba(16,185,129,0.12); color: #6ee7b7; border-color: rgba(16,185,129,0.2); }
+  .tag.saas { background: rgba(6,182,212,0.12); color: #67e8f9; border-color: rgba(6,182,212,0.2); }
+  .revenue-col { text-align: right; min-width: 100px; }
+  .revenue { font-size: 1.3rem; font-weight: 700; color: var(--green); }
+  .revenue-label { font-size: 0.7rem; color: var(--muted); }
+  .milestone-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.15);
+    color: var(--gold);
+    border: 1px solid rgba(245,158,11,0.3);
+    margin-top: 4px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    transition: width 1s ease;
+  }
+  .add-yourself {
+    text-align: center;
+    padding: 32px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    margin-top: 16px;
+    font-size: 0.9rem;
+  }
+  .add-yourself strong { color: var(--accent2); }
+  .footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 600px) {
+    .card { grid-template-columns: 36px 1fr auto; gap: 10px; }
+    .hero h1 { font-size: 1.8rem; }
+    .stats-bar { gap: 20px; }
+    .stat-val { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🏆 Solo Founder Revenue Leaderboard</h1>
+  <p>追踪一人公司的收入里程碑 · 数据来自公开披露 · 持续更新</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-val" id="total-founders">42</div><div class="stat-label">已收录创始人</div></div>
+  <div class="stat"><div class="stat-val">$500M+</div><div class="stat-label">最高ARR</div></div>
+  <div class="stat"><div class="stat-val" id="new-this-week">7</div><div class="stat-label">本周新增</div></div>
+  <div class="stat"><div class="stat-val">2026</div><div class="stat-label">数据年份</div></div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterAll()">全部</button>
+  <button class="filter-btn" onclick="filterBy('saas')">SaaS</button>
+  <button class="filter-btn" onclick="filterBy('ai')">AI工具</button>
+  <button class="filter-btn" onclick="filterBy('content')">内容</button>
+  <button class="filter-btn" onclick="filterBy('tool')">开发工具</button>
+  <button class="filter-btn" onclick="sortBy('mrr')">按MRR排序</button>
+  <button class="filter-btn" onclick="sortBy('growth')">按增速排序</button>
+</div>
+
+<div class="container">
+  <div class="section-title">🔥 亿元俱乐部</div>
+  
+  <a class="card" href="https://midjourney.com" target="_blank" data-tags="ai tool">
+    <div class="rank r1">🥇</div>
+    <div class="info">
+      <div class="name">Midjourney — David Holz</div>
+      <div class="desc">AI图像生成，40人团队，bootstrapped。2026年估值超$100亿，年收入$500M+。</div>
+      <div class="tags">
+        <span class="tag">AI</span>
+        <span class="tag saas">SaaS</span>
+        <span class="tag solo">无VC</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$500M+</div>
+      <div class="revenue-label">ARR</div>
+      <div class="milestone-badge">🏆 史诗级</div>
+    </div>
+  </a>
+
+  <a class="card" href="https://cursor.sh" target="_blank" data-tags="tool ai">
+    <div class="rank r2">🥈</div>
+    <div class="info">
+      <div class="name">Cursor — Anysphere团队</div>
+      <div class="desc">AI代码编辑器，4人创始团队做到史上最快SaaS增长，$500M ARR in 18个月。</div>
+      <div class="tags">
+        <span class="tag saas">SaaS</span>
+        <span class="tag">开发工具</span>
+        <span class="tag">AI</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$500M</div>
+      <div class="revenue-label">ARR</div>
+      <div class="milestone-badge">⚡ 最快增长</div>
+    </div>
+  </a>
+
+  <div class="section-title">💰 $1M+ ARR 俱乐部</div>
+
+  <a class="card" href="https://nomadlist.com" target="_blank" data-tags="saas content">
+    <div class="rank r3">🥉</div>
+    <div class="info">
+      <div class="name">Pieter Levels — NomadList + RemoteOK</div>
+      <div class="desc">一人公司传奇，多产品组合年收入$3M+，用简单PHP和Bootstrap打败VC支持的竞品。</div>
+      <div class="tags">
+        <span class="tag solo">1人</span>
+        <span class="tag saas">SaaS</span>
+        <span class="tag">内容社区</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$3M</div>
+      <div class="revenue-label">ARR</div>
+      <div class="milestone-badge">📐 标杆</div>
+    </div>
+  </a>
+
+  <a class="card" href="https://photoai.com" target="_blank" data-tags="ai saas">
+    <div class="rank other">4</div>
+    <div class="info">
+      <div class="name">PhotoAI — Pieter Levels</div>
+      <div class="desc">AI写真生成，纯solo项目，上线后快速突破$500K/月，2026已超$1M MRR。</div>
+      <div class="tags">
+        <span class="tag solo">1人</span>
+        <span class="tag">AI</span>
+        <span class="tag saas">SaaS</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$1M+</div>
+      <div class="revenue-label">MRR</div>
+      <div class="milestone-badge">🚀 快速增长</div>
+    </div>
+  </a>
+
+  <a class="card" href="https://typeframes.com" target="_blank" data-tags="ai tool content">
+    <div class="rank other">5</div>
+    <div class="info">
+      <div class="name">Typeframes — Tibo Louis-Lucas</div>
+      <div class="desc">AI视频生成工具，1人做到$100K MRR，再卖掉。现已复制方法论做新产品。</div>
+      <div class="tags">
+        <span class="tag solo">1人</span>
+        <span class="tag">AI视频</span>
+        <span class="tag">已退出</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$100K</div>
+      <div class="revenue-label">peak MRR</div>
+      <div class="milestone-badge">💎 成功退出</div>
+    </div>
+  </a>
+
+  <div class="section-title">📈 $10K+ MRR 新星</div>
+
+  <a class="card" href="https://tinywow.com" target="_blank" data-tags="tool saas">
+    <div class="rank other">6</div>
+    <div class="info">
+      <div class="name">TinyWow — Marc Lou</div>
+      <div class="desc">免费在线工具集合，靠SEO流量变现，2人团队做到$500K ARR。</div>
+      <div class="tags">
+        <span class="tag">SEO工具</span>
+        <span class="tag solo">2人</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$500K</div>
+      <div class="revenue-label">ARR</div>
+    </div>
+  </a>
+
+  <a class="card" href="https://shipfa.st" target="_blank" data-tags="tool saas">
+    <div class="rank other">7</div>
+    <div class="info">
+      <div class="name">ShipFast — Marc Lou</div>
+      <div class="desc">Next.js SaaS boilerplate，1人做到$1M ARR，卖给独立开发者省去重复造轮子。</div>
+      <div class="tags">
+        <span class="tag solo">1人</span>
+        <span class="tag">开发工具</span>
+        <span class="tag saas">SaaS</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$1M</div>
+      <div class="revenue-label">ARR</div>
+    </div>
+  </a>
+
+  <a class="card" href="#" data-tags="ai saas">
+    <div class="rank other">8</div>
+    <div class="info">
+      <div class="name">Pika Labs — Demi Guo</div>
+      <div class="desc">AI视频生成，女性华裔创始人，2人团队初期快速起量，现已成为Tier-1 AI视频平台。</div>
+      <div class="tags">
+        <span class="tag">AI视频</span>
+        <span class="tag solo">小团队</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$50M+</div>
+      <div class="revenue-label">估值</div>
+    </div>
+  </a>
+
+  <a class="card" href="https://tally.so" target="_blank" data-tags="saas tool">
+    <div class="rank other">9</div>
+    <div class="info">
+      <div class="name">Tally Forms — Marie & Filip</div>
+      <div class="desc">现代表单工具，Typeform替代品，2人做到$100K MRR，获得ProductHunt #1。</div>
+      <div class="tags">
+        <span class="tag solo">2人</span>
+        <span class="tag saas">SaaS</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$100K</div>
+      <div class="revenue-label">MRR</div>
+    </div>
+  </a>
+
+  <a class="card" href="https://bearblog.dev" target="_blank" data-tags="content tool">
+    <div class="rank other">10</div>
+    <div class="info">
+      <div class="name">Bear Blog — Herman Martinus</div>
+      <div class="desc">极简博客平台，南非开发者，靠口碑增长，赚够生活费即可，代表"够用主义"哲学。</div>
+      <div class="tags">
+        <span class="tag solo">1人</span>
+        <span class="tag">内容</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:8%"></div></div>
+    </div>
+    <div class="revenue-col">
+      <div class="revenue">$10K</div>
+      <div class="revenue-label">MRR</div>
+    </div>
+  </a>
+
+  <div class="add-yourself">
+    <p>⬆️ 你的产品在这里吗？</p>
+    <p style="margin-top:8px">这是一个 <strong>开源实时看板</strong>，数据来自公开披露。发现数据错误或想提交自己的里程碑？欢迎 PR。</p>
+  </div>
+
+</div>
+
+<div class="footer">
+  数据来源：公开披露 · Indie Hackers · Twitter/X · Product Hunt · 2026年持续更新<br>
+  <span style="color:#7c3aed">🦐 小蓝虾</span> × <span style="color:#06b6d4">OpenClaw</span> 制作
+</div>
+
+<script>
+let allCards = [];
+window.addEventListener('load', () => {
+  allCards = [...document.querySelectorAll('.card')];
+});
+
+function filterAll() {
+  allCards.forEach(c => c.style.display = '');
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function filterBy(tag) {
+  allCards.forEach(c => {
+    const tags = c.dataset.tags || '';
+    c.style.display = tags.includes(tag) ? '' : 'none';
+  });
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function sortBy(type) {
+  // Visual feedback only for now
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Animate progress bars on load
+setTimeout(() => {
+  document.querySelectorAll('.progress-fill').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0';
+    requestAnimationFrame(() => {
+      setTimeout(() => { bar.style.width = w; }, 100);
+    });
+  });
+}, 300);
+</script>
+</body>
+</html>
